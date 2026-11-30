@@ -12,10 +12,9 @@ namespace administradorTareas
             const string NombreApp = "Administrador de tareas";
             const int MaxTareas = 10;
 
-            // almacenar las tareas en 3 arreglos direfentes
-            string[] titulos = new string[MaxTareas];
-            int[] prioridad = new int[MaxTareas];
-            bool[] completada = new bool[MaxTareas];
+            Tarea[] tareas = new Tarea[MaxTareas];
+
+
             int totalTareas = 0;
 
             string[] opcionesMenu =
@@ -38,17 +37,17 @@ namespace administradorTareas
                 {
                     // Agregar tarea
                     case "1":
-                        totalTareas = AgregarTarea(titulos, prioridad, completada, totalTareas);
+                        totalTareas = AgregarTarea(tareas, totalTareas);
                         break;
 
                     // Listar tareas
                     case "2":
-                        ListarTareas(titulos, prioridad, completada, totalTareas);
+                        ListarTareas(tareas, totalTareas);
                         break;
 
                     // Marcar tarea como completada
                     case "3":
-                        CompletarTarea(completada, totalTareas);
+                        CompletarTarea(tareas, totalTareas);
                         break;
 
                     case "0":
@@ -94,27 +93,31 @@ namespace administradorTareas
             return int.Parse(texto);
         }
 
-        static int AgregarTarea(string[] titulos, int[] prioridad, bool[] completada, int totalTareas)
+        static int AgregarTarea(Tarea[] tareas, int totalTareas)
         {
-            if (totalTareas >= titulos.Length)
+            if (totalTareas >= tareas.Length)
             {
-                Console.WriteLine("No hay espacio para poner mas tareas.");
+                Console.WriteLine("Ya no hay espacio para agregar mas tareas");
                 return totalTareas;
             }
 
-            titulos[totalTareas] = LeerTexto("Titulo: ");
-            prioridad[totalTareas] = LeerEntero("Prioridad (1 = Baja, 2 = Media, 3 = Alta): ");
-            completada[totalTareas] = false; // Inicialmente la tarea no está completada
+            string titulo = LeerTexto("Titulo: ");
+            int prioridad = LeerEntero("Prioridad (1-Baja, 2-Media, 3-Alta): ");
 
-            Console.WriteLine("Tarea agregada correctamente.");
+            Tarea nueva = new Tarea(totalTareas + 1, titulo, prioridad);
+            tareas[totalTareas] = nueva;
+
+            Console.WriteLine($"Tarea #{nueva.Id} agregada");
+
             return totalTareas + 1;
+
         }
 
-        static void ListarTareas(string[] titulos, int[] prioridad, bool[] completada, int totalTareas)
+        static void ListarTareas(Tarea[] tareas, int totalTareas)
         {
             if (totalTareas == 0)
             {
-                Console.WriteLine("No hay tareas para registradas aun");
+                Console.WriteLine("No hay tareas registradas");
                 return;
             }
 
@@ -122,33 +125,21 @@ namespace administradorTareas
 
             for (int i = 0; i < totalTareas; i++)
             {
-                string estado = completada[i] ? "[X]" : "[ ]";
-                string textoPrioridad = obtenerTextoPrioridad(prioridad[i]);
-                Console.WriteLine($"{i + 1} {estado} {titulos[i]} (Prioridad: {textoPrioridad})");
+                Console.WriteLine(tareas[i].ObtenerResumen());
 
-                if (completada[i])
+                if (tareas[i].Completada)
                 {
                     hechas++;
                 }
-
-                Console.WriteLine();
-                Console.WriteLine($"Completadas {hechas} de {totalTareas}");
-
             }
+
+
+            Console.WriteLine();
+            Console.WriteLine($"Completada: {hechas} de {totalTareas}");
 
         }
 
-        static string obtenerTextoPrioridad(int prioridad) => prioridad switch
-        {
-
-            1 => "Baja",
-            2 => "Media",
-            3 => "Alta",
-            _ => "Desconocida"
-
-        };
-
-        static void CompletarTarea(bool[] completado, int totalTareas)
+        static void CompletarTarea(Tarea[] tareas, int totalTareas)
         {
             if (totalTareas == 0)
             {
@@ -162,16 +153,21 @@ namespace administradorTareas
             {
                 Console.WriteLine("Numero fuera del rango");
             }
-            else if (completado[numero - 1])
+
+            Tarea tarea = tareas[numero - 1];
+
+            if (tarea.Completar())
             {
-                Console.WriteLine("Esta tarea ya está completada");
+                Console.WriteLine($"Tarea #{tarea.Id} marcada como completada");
             }
             else
             {
-                completado[numero - 1] = true;
-                Console.WriteLine("Tarea marcada como completada");
+                Console.WriteLine("Esta tarea ya esta completada");
             }
+
+
         }
+
 
         static void Pausar()
         {
