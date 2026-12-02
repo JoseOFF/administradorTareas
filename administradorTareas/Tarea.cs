@@ -4,8 +4,8 @@ namespace administradorTareas
 {
     public class Tarea
     {
-        // compo privado titulu
-        private string _titulo;
+        // campo privado
+        private string _titulo = "";
 
         // propiedades
         public int Id { get; }
@@ -16,50 +16,71 @@ namespace administradorTareas
             set => _titulo = string.IsNullOrWhiteSpace(value) ? "(sin titulo)" : value.Trim();
         }
 
-        public int Prioridad { get; set; }  
+        public Prioridad Prioridad { get; set; }
 
-        public bool Completada { get; private set; }
+        public Estado Estado { get; private set; }
 
-        public DateTime FechaDeCreacion { get; }
+        public bool Completado => Estado == Estado.Completado;
+
+        public DateTime FechaCreacion { get; }
 
         // constructor
-        public Tarea(int id, string titulo, int prioridad)
+
+        public Tarea(int id, string titulo, Prioridad prioridad)
         {
-            Id = id;
+            id = id;
             Titulo = titulo;
             Prioridad = prioridad;
-            Completada = false; // Inicialmente la tarea no está completada
-            FechaDeCreacion = DateTime.Now; // Establecer la fecha de creación al momento de crear la tarea
+            Estado = Estado.Pendiete;
+            FechaCreacion = DateTime.Now;
 
         }
 
         // metodos
-        public bool Completar()
-        {
-            if (Completada)
-            {
-                return false; // la tarea ya está completada
 
+        public bool Iniciar()
+        {
+            if (Estado != Estado.Pendiete)
+            {
+                return false;
             }
 
-            Completada = true;
-            return true; // la tarea se completó correctamente
+            Estado = Estado.EnProceso;
+            return true;
+
+        }
+
+        public bool Completar()
+        {
+            if (Completado)
+            {
+                return false;
+            }
+            
+            Estado = Estado.Completado;
+            return true;
 
         }
 
         public string ObtenerResumen()
         {
-            string status = Completada ? "[X]" : "[ ]";
-            return $"{status} {Titulo} (Prioridad: {Prioridad}) - Creada el: {FechaDeCreacion}";
-
+            return $"[{Id}] {Titulo} - Prioridad: {Prioridad} - Estado: {Estado} - Creada el: {FechaCreacion}";
         }
 
-        private string ObtenerTextoPrioridad() => Prioridad switch
+        private string ObtenerSimboloEstado() => Estado switch
         {
-            1 => "Baja",
-            2 => "Media",
-            3 => "Alta",
-            _ => "Desconocida"
+            Estado.Pendiete => "[ ]",
+            Estado.EnProceso => "[~]",
+            Estado.Completado => "[X]",
+            _ => "[?]"
+        };
+
+        private string ObtenerTextoEstado() => Estado switch
+        {
+            Estado.Pendiete => "Pendiente",
+            Estado.EnProceso => "En Proceso",
+            Estado.Completado => "Completada",
+            _ => "Desconocido"
         };
 
     }

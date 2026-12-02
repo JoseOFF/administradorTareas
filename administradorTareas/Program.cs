@@ -21,7 +21,8 @@ namespace administradorTareas
             {
                 "1. Agregar tarea",
                 "2. Listar tareas",
-                "3. Marcar tarea como completada",
+                "3. Iniciar tarea",
+                "4. Marcar tarea como completada",
                 "0. Salir"
             };
 
@@ -45,8 +46,12 @@ namespace administradorTareas
                         ListarTareas(tareas, totalTareas);
                         break;
 
-                    // Marcar tarea como completada
+                    // Iniciar una tarea
                     case "3":
+                        IniciarTarea(tareas, totalTareas);
+                        break;
+
+                    case "4":
                         CompletarTarea(tareas, totalTareas);
                         break;
 
@@ -102,7 +107,7 @@ namespace administradorTareas
             }
 
             string titulo = LeerTexto("Titulo: ");
-            int prioridad = LeerEntero("Prioridad (1-Baja, 2-Media, 3-Alta): ");
+            Prioridad prioridad = LeerPrioridad();
 
             Tarea nueva = new Tarea(totalTareas + 1, titulo, prioridad);
             tareas[totalTareas] = nueva;
@@ -127,7 +132,7 @@ namespace administradorTareas
             {
                 Console.WriteLine(tareas[i].ObtenerResumen());
 
-                if (tareas[i].Completada)
+                if (tareas[i].Completado)
                 {
                     hechas++;
                 }
@@ -139,32 +144,65 @@ namespace administradorTareas
 
         }
 
-        static void CompletarTarea(Tarea[] tareas, int totalTareas)
+
+        static Tarea? SeleccionarTarea(Tarea[] tareas, int totalTareas)
         {
             if (totalTareas == 0)
             {
                 Console.WriteLine("No hay tareas registradas");
-                return;
+                return null;
             }
 
-            int numero = LeerEntero($"Numero de tareas (1 - {totalTareas}): ");
+            int numero = LeerEntero($"Numero de tarea (1 - {totalTareas}): ");
 
             if (numero < 1 || numero > totalTareas)
             {
-                Console.WriteLine("Numero fuera del rango");
+                Console.WriteLine("Numero fuera de rango");
+                return null;
             }
 
-            Tarea tarea = tareas[numero - 1];
+            return tareas[numero - 1];
+        }
+
+        static void CompletarTarea(Tarea[] tareas, int totalTareas)
+        {
+            Tarea? tarea = SeleccionarTarea(tareas, totalTareas);
+
+            if (tarea == null)
+            {
+                return;
+            }
 
             if (tarea.Completar())
             {
-                Console.WriteLine($"Tarea #{tarea.Id} marcada como completada");
+
+                Console.WriteLine($"Tarea \"{tarea.Titulo}\" marcada comocompletada");
+
             }
             else
             {
                 Console.WriteLine("Esta tarea ya esta completada");
             }
 
+        }
+
+
+        static void IniciarTarea(Tarea[] tareas, int totalTareas)
+        {
+            Tarea? tarea = SeleccionarTarea(tareas, totalTareas);
+
+            if (tarea == null)
+            {
+                return;
+            }
+            if (tarea.Iniciar())
+            {
+                Console.WriteLine($"Tarea \"{tarea.Titulo}\" iniciada");
+            }
+            else
+            {
+                Console.WriteLine("Solo se pueden iniciar tareas pendientes");
+            }
 
         }
 
@@ -174,6 +212,30 @@ namespace administradorTareas
             Console.WriteLine();
             Console.WriteLine("Pulsa cualquier tacla para continuar");
             Console.ReadKey(true);
+        }
+
+        static Prioridad LeerPrioridad()
+        {
+            Console.WriteLine("Prioridades disponibles: ");
+
+            foreach (Prioridad p in Enum.GetValues<Prioridad>())
+            {
+                Console.WriteLine($"    [{(int)p}]. {p}");
+
+            }
+
+            while (true)
+            {
+                int valor = LeerEntero("Elige la prioridad: ");
+                Prioridad prioridad= (Prioridad)valor;
+
+                if (Enum.IsDefined(prioridad))
+                {
+                    return prioridad;
+                }
+
+                Console.WriteLine("Prioridad no valida intente de nuevo");
+            }
         }
 
 
