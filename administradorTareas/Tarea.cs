@@ -62,9 +62,9 @@ namespace administradorTareas
 
         }
 
-        public string ObtenerResumen()
+        public virtual string ObtenerResumen()
         {
-            return $"[{Id}] {Titulo} - Prioridad: {Prioridad} - Estado: {Estado} - Creada el: {FechaCreacion}";
+            return $"[{Id}] {Titulo} - Prioridad: {Prioridad} - Estado: {Estado} - Creada el: {FormatearFecha(FechaCreacion)}";
         }
 
         private string ObtenerSimboloEstado() => Estado switch
@@ -82,6 +82,10 @@ namespace administradorTareas
             Estado.Completado => "Completada",
             _ => "Desconocido"
         };
+
+        protected string FormatearFecha (DateTime fecha) => fecha.ToString("dd/MM/yyyy");
+
+        public override string ToString() => ObtenerResumen();
 
     }
 }
