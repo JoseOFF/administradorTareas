@@ -108,11 +108,26 @@ namespace administradorTareas
 
             string titulo = LeerTexto("Titulo: ");
             Prioridad prioridad = LeerPrioridad();
+            string respuesta = LeerTexto("¿Tiene fecha limite? (s/n): ").Trim().ToLower();
 
-            Tarea nueva = new Tarea(totalTareas + 1, titulo, prioridad);
+            int id = totalTareas + 1;
+
+            Tarea nueva;
+
+            if (respuesta == "s")
+            {
+                DateTime fechaLimite = LeerFecha("Fecha limite (dd/MM/yyyy): ");
+                nueva = new TareaConFechaLimite(id, titulo, prioridad, fechaLimite);
+
+            }
+            else
+            {
+                nueva = new Tarea(id, titulo, prioridad);
+            }
+
             tareas[totalTareas] = nueva;
 
-            Console.WriteLine($"Tarea #{nueva.Id} agregada");
+            Console.WriteLine($"Tarea #{nueva.Id} agregada.");
 
             return totalTareas + 1;
 
@@ -127,20 +142,33 @@ namespace administradorTareas
             }
 
             int hechas = 0;
+            int vencidas = 0; 
 
             for (int i = 0; i < totalTareas; i++)
             {
-                Console.WriteLine(tareas[i].ObtenerResumen());
+                Tarea tarea = tareas[i];
 
-                if (tareas[i].Completado)
+                Console.WriteLine(tarea);
+
+                if (tarea.Completado)
                 {
                     hechas++;
+                }
+
+                if (tarea is TareaConFechaLimite conLimite && conLimite.EstaVencida)
+                {
+                    vencidas++;
                 }
             }
 
 
             Console.WriteLine();
             Console.WriteLine($"Completada: {hechas} de {totalTareas}");
+
+            if (vencidas > 0)
+            {
+                Console.WriteLine($"Tareas vencidas: {vencidas}");
+            }
 
         }
 
@@ -236,6 +264,15 @@ namespace administradorTareas
 
                 Console.WriteLine("Prioridad no valida intente de nuevo");
             }
+        }
+
+
+        static DateTime LeerFecha(string mensaje)
+        {
+
+            string texto = LeerTexto(mensaje);
+
+            return DateTime.ParseExact(texto, "dd/MM/yyyy", CultureInfo.InvariantCulture);
         }
 
 
